@@ -315,7 +315,7 @@ $ du -b flash*
 ## Current status
 
 Yes I know, having that much of a prologue and then saying I haven't had the time to
-flash the new firmware is a lazy excuse. This post merely documents what is needed to build a new flash image. So if you ever stumble across the `ATXX` command and you have bricked your device, use this post the hopefully *un-brick* it.
+flash the new firmware is a lazy excuse. This post merely documents what is needed to build a new flash image. So if you ever stumble across the `ATXX` command and you have bricked your device, use this post to hopefully *un-brick* it.
 
 For reference, you can use the following
 commands to flash the new flash image. Everything else should work after that.

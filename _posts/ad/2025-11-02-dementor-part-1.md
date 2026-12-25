@@ -13,37 +13,35 @@ image:
 # **Dementor**{: .dm-title-gradient}
 {: data-toc-skip='' }
 
-What is it exactly? To keep it short: Dementor is a rogue service provider capable of poisoning specific protocol requests, such as mDNS or LLMNR. You can think of it as an enhanced version of [*responder*](https://github.com/lgandx/Responder).
+What is it ? To keep it short: it is your sidekick for poisoning local networks. You can think of it as
+[*responder*](https://github.com/lgandx/Responder) on steroids.
 
-I will explore implementation details and core concepts throughout this series about the tool. This post is just about the idea for this tool and why it is still an upgrade.
+This series is intended to explain the details and all the shortcuts of this project, because somehow the
+[Dementor - Docs](https://matrixeditor.github.io/dementor/) are not enough.
+
 
 ## Background
 
-The idea, and the need, for *Dementor*{: .dm-title-gradient} came up when I started digging into Active Directory and penetration testing of such environments. Most blog posts showcased *responder* for multicast poisoning; back then reading the sources was like digging through a mess (*no offense intended*).
+The idea for *Dementor*{: .dm-title-gradient} came up when I started digging into multicast protocols (mostly in AD environments). Most blog posts showcased *responder* for multicast poisoning; back then reading the sources of Responder wasn't very helpful since most packets were pre-computed.
 
 What I needed was a tool with a much more granular configuration. And some weekends later, *Dementor*{: .dm-title-gradient} was written (or half of it to be precise).
 
-> **Disclaimer**: *Dementor* is intended for educational purposes only. Do *not* run this tool against systems you do not own or for which you do
-> not have explicit written permission to test. Misuse may be illegal and is
-> solely the user's responsibility (yours).
-{: .prompt-info }
-
-> **Yet another disclaimer**: the logo and image for *Dementor* where generated using AI; the code was originally written by hand. Yes, I know - but it aws still fun.
+> **Yet another disclaimer**: the logo for *Dementor* where generated using AI; the code was originally written by hand. Yes, I know - but it was still fun.
 
 ---
 
 ## Offers
 
-With the background covered, the obvious questions are: Why use *Dementor*? If it’s similar to *responder*, why switch?
+With the background covered, the obvious questions are: Why use it? If it’s similar to *responder*, why switch?
 
-Please note the scope of *Dementor* differs slightly from *responder*:. *Dementor* functions as a **rogue service** provider and multicast poisoner: it serves protocol responses to capture authentication material, but it also provides a broader and more modular platform for custom handlers. To be clear on what this tool offers:
+Here is why:
 
 - No reliance on hardcoded or precomputed packets
-- Fine-grained, per-protocol configuration
+- Per-protocol configuration
 - Near-complete protocol parity with *responder* plus several additional protocols (e.g. IPP, MySQL, X11, UPnP, ...)
 - Easy integration of new protocols
 - Significant improvements to credential-capture reliability
-- There's also a documenation available (*whaat*), with examples (*no way*)
+- There's also a documenation available, with examples (*if you don't believe me, here it is:* [Dementor - Docs](https://matrixeditor.github.io/dementor/))
 
 I will get into the specifics for all of these points below.
 
@@ -51,7 +49,7 @@ I will get into the specifics for all of these points below.
 
 ### I. No hardcoded flows / packets
 
-One mayjor aspect is no need for hardcoded packets again. Take the following (simplified) snippet from *responder*:
+One major aspect is no need for hardcoded packets/testing against hardcoded patterns again. Take the following (simplified) snippet from *responder*:
 
 ```python
 # ...
@@ -99,22 +97,25 @@ Protocols supported by *responder* but not included in *Dementor*:
 - MQTT
 
 > All protocols marked with a `*` **won't** be supported by *Dementor* *unless* a pull request is filed.
-> For certain services like DNS, DHCP, support is intentionally omitted because they are risky to abuse in an active network and can cause severe disruption if used incorrectly.
-> Alternative specialized tools exist for those protocols; see the compatibility page for details/links.
+> For certain services like DNS, DHCP, I intentionally left out support, because its too eady to break
+> something in the network. Yes, thats why you get that annoying banner at the startup asking you if
+> you want to proceed.
+>
+> *Don't tell me I didn't warn you*.
 {: .prompt-info }
 
 ### IV. Protocol extensions
 
-Yes, that's right, *Dementor*{: .dm-title-gradient} supports *custom* protocols written by **you**. Adding a new protocol is as simple as referencing your Python handler in the configuration file. *Follow up post would be linked here...*
+Yes, that's right, *Dementor*{: .dm-title-gradient} supports *custom* protocols written by **you**. Adding a new protocol is as simple as referencing your Python file in the configuration. *Follow up post will be linked here...*
 
 ### V. Capture reliability improvements
 
-Because *responder* historically used hardcoded patterns, it sometimes fails to capture credentials from newer or slightly different client implementations. *Dementor* improves capture reliability by parsing flows dynamically using already existing packet parsers. For example: *responder* does **not** distinguish between an NTLMv1/2 and NTLMv1/2-SSP hash when capturing credentials with the MSRPC server.
+Because *responder* historically uses hardcoded patterns, it sometimes fails to capture credentials from newer or slightly different client implementations. For example: *responder* does **not** distinguish between an NTLMv1/2 and NTLMv1/2-SSP hash when capturing credentials with the MSRPC server.
 
 ### VI. Documentation
 
-Yes - there is documentation. Full configuration options and examples are available online: [Dementor - Docs](https://matrixeditor.github.io/dementor/).
+Yes, yes, yes. there is documentation. Full configuration options and examples are available online: [Dementor - Docs](https://matrixeditor.github.io/dementor/).
 
 ## Next Steps
 
-The next post in this series will dive into *Dementor*’s core architecture and explain the design decisions made during development. See ...
+The next post in this series will dive into *Dementor*’s core architecture and explain the design decisions made during development. See *tbd*
